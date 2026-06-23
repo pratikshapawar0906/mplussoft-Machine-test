@@ -18,6 +18,7 @@ function App() {
 
  
   const [editId,setEditId]=useState(null)
+  const [filterClass, setFilterClass] = useState("");
 
   const [showModal, setShowModal] =useState(false);
 
@@ -29,21 +30,17 @@ function App() {
  useEffect(() => {
   const studentData = localStorage.getItem("students");
 
-  
-
-  if (studentData) {
-    const parsedData = JSON.parse(studentData);
-    
-
-    setStudent(parsedData);
+  if (
+    studentData &&
+    JSON.parse(studentData).length > 0
+  ) {
+    setStudent(JSON.parse(studentData));
   } else {
-    console.log("Fetching API...");
-
-    fetch("https://jsonplaceholder.typicode.com/users")
+    fetch(
+      "https://jsonplaceholder.typicode.com/users"
+    )
       .then((res) => res.json())
       .then((data) => {
-        console.log("API Data:", data);
-
         setStudent(data);
 
         localStorage.setItem(
@@ -53,7 +50,6 @@ function App() {
       });
   }
 }, []);
-
 
   
 
@@ -108,9 +104,17 @@ function App() {
   
 
   const searchStudent=
-        student.filter((stu)=>{
-         return stu.name.toLowerCase().includes(search.toLowerCase())
-  }  )
+        student.filter((stu) => {
+          const matchSearch = stu.name
+            .toLowerCase()
+            .includes(search.toLowerCase());
+        
+          const matchClass =
+            filterClass === "" ||
+            stu.class === filterClass;
+        
+          return matchSearch && matchClass;
+        });
 
 
   const updateStudent=()=>{
@@ -177,10 +181,15 @@ function App() {
 
      setFormData({
        name:stu.name,
-       address:stu.address,
-       class:stu.class,
+      address:
+      typeof stu.address === "object"
+        ? stu.address.city
+        : stu.address,
+        class: stu.class || "",
      })
   }
+
+  
       
       
 
